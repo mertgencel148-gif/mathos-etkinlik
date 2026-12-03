@@ -1,0 +1,823 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MathOS etkileşimli etkinlik: İşaret ve Tek-Çift Laboratuvarı (TYT-M-01.b, TYT-M-01.c)">
+<title>İşaret ve Tek-Çift Laboratuvarı · MathOS</title>
+<style>
+:root{
+  --navy:#1B2A4A; --navy-2:#2A3D66; --navy-soft:#E6EAF3;
+  --gold:#C9962B; --gold-dark:#7A5410; --gold-soft:#FBEFD2; --gold-line:#E2BE6A;
+  --teal:#1E9C9A; --teal-dark:#0E5F5D; --teal-solid:#13706E; --teal-soft:#DDF1F0; --teal-line:#7CC9C6;
+  --bg:#FBF7EF; --card:#FFFFFF; --ink:#1B2A4A; --muted:#556079;
+  --zero-bg:#EEF0F3; --zero-ink:#3F4756; --zero-line:#8E96A3;
+  --bad:#B4372F; --bad-soft:#FBE9E7;
+  --ok:#0E6E4E; --ok-soft:#E3F4EC;
+  --radius:14px; --shadow:0 2px 0 rgba(27,42,74,.06),0 6px 18px rgba(27,42,74,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+.m{font-family:"Cambria Math","Times New Roman",Georgia,serif;white-space:nowrap;font-size:1.06em}
+.m i,.v{font-style:italic}
+.m i{padding-right:.08em}
+sup{font-size:.7em;line-height:0;margin-left:.06em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Başlık */
+header.top{background:var(--navy);color:#fff;padding:14px 16px 18px;position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;
+  border:18px solid rgba(201,150,43,.28)}
+.brand{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#F3D997;font-weight:600}
+.brand b{color:#fff}
+h1{font-size:23px;line-height:1.2;margin:6px 0 8px;font-weight:800;letter-spacing:-.01em;position:relative;z-index:1}
+h1 span{color:#F3D997}
+.kaz{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+.kaz span{font-size:12.5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+  padding:3px 9px;border-radius:999px}
+.kaz span b{color:#8FE0DD;font-weight:700}
+.meta{font-size:13px;color:#C9D2E6;margin-top:8px;position:relative;z-index:1}
+
+main{max-width:1180px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:16px}
+@media (min-width:900px){
+  .grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
+  .lab{position:sticky;top:12px}
+  h1{font-size:30px}
+}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid #EFE6D4}
+.card>h2{font-size:16px;margin:0;padding:12px 14px;border-bottom:1px solid #F1EADC;display:flex;align-items:center;gap:8px}
+.card>h2 .dot{width:10px;height:10px;border-radius:3px;background:var(--gold);transform:rotate(45deg)}
+.pad{padding:12px 14px}
+
+/* Kaydırıcılar */
+.ctrl{padding:10px 0 12px;border-bottom:1px dashed #E8DFCC}
+.ctrl:last-of-type{border-bottom:0}
+.ctrl-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ctrl-top label{display:flex;align-items:center;gap:8px;font-weight:700}
+.ctrl-top label .v{font-family:"Cambria Math","Times New Roman",serif;font-size:22px;color:var(--navy)}
+.num{width:64px;height:40px;text-align:center;border:2px solid var(--navy-soft);border-radius:10px;font-weight:700;font-size:17px;background:#fff}
+.num:focus{border-color:var(--teal)}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.step{flex:0 0 44px;height:44px;border-radius:12px;border:2px solid var(--navy);background:#fff;font-size:22px;font-weight:700;
+  cursor:pointer;display:grid;place-items:center;touch-action:manipulation;line-height:1}
+.step:hover{background:var(--navy-soft)}
+.step:active{transform:translateY(1px)}
+.rangewrap{flex:1;min-width:0}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy-soft),var(--teal-soft))}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--navy-soft),var(--teal-soft))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+.ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);padding:0 4px;margin-top:-6px}
+
+/* Rozetler */
+.bd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;letter-spacing:.04em;
+  padding:3px 8px;border-radius:999px;border:1.5px solid transparent;white-space:nowrap;line-height:1.3}
+.bd .g{font-family:"Cambria Math","Times New Roman",serif;font-size:13px;font-weight:700}
+.bd.cift{background:var(--teal-soft);color:var(--teal-dark);border-color:var(--teal-line)}
+.bd.tek{background:var(--gold-soft);color:var(--gold-dark);border-color:var(--gold-line)}
+.bd.poz{background:var(--teal-solid);color:#fff}
+.bd.neg{background:var(--navy);color:#fff}
+.bd.sif{background:var(--zero-bg);color:var(--zero-ink);border:1.5px dashed var(--zero-line)}
+
+/* İfade tablosu */
+table.ex{width:100%;border-collapse:collapse}
+table.ex caption{text-align:left;font-size:13px;color:var(--muted);padding:0 0 6px}
+table.ex th,table.ex td{padding:9px 4px;border-top:1px solid #F1EADC;vertical-align:middle;text-align:left}
+table.ex thead th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-top:0;padding-top:0}
+table.ex td.e{font-family:"Cambria Math","Times New Roman",serif;font-size:18px;white-space:nowrap;width:70px}
+table.ex td.val{font-weight:800;font-size:18px;text-align:right;white-space:nowrap;width:58px;padding-right:10px;font-variant-numeric:tabular-nums}
+table.ex td.b .badges{gap:5px}
+table.ex tr.flash td{animation:fl .5s ease}
+@keyframes fl{from{background:#FFF6DC}to{background:transparent}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:12px;color:var(--muted);padding:10px 14px 12px;border-top:1px solid #F1EADC}
+.legend b{color:var(--ink)}
+
+/* Görev gezintisi */
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar{flex:1;height:8px;border-radius:8px;background:#EFE6D4;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .4s}
+.prog small{font-size:12.5px;color:var(--muted);white-space:nowrap}
+nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+nav.tabs button{min-height:52px;border-radius:12px;border:2px solid #E6DCC6;background:#fff;cursor:pointer;
+  font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;line-height:1.2}
+nav.tabs button .n{font-size:17px;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:3px}
+nav.tabs button[aria-current="step"]{border-color:var(--navy);background:var(--navy);color:#fff}
+nav.tabs button[aria-current="step"] .n{color:#F3D997}
+nav.tabs button.done:not([aria-current="step"]){border-color:var(--teal-line);background:var(--teal-soft);color:var(--teal-dark)}
+nav.tabs button:disabled{cursor:not-allowed;opacity:.6;background:#F6F1E6}
+nav.tabs svg{width:13px;height:13px}
+
+.task{margin-top:12px}
+.task[hidden]{display:none}
+.task h3[tabindex]:focus{outline:none}
+.brand .nw{white-space:nowrap}
+@media (max-width:400px){nav.tabs{gap:4px}nav.tabs button{font-size:11px}}
+.task h3{margin:0 0 4px;font-size:19px;line-height:1.25}
+.task .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--gold-dark);text-transform:uppercase}
+.yon{background:#FFFBF0;border-left:4px solid var(--gold);padding:10px 12px;border-radius:0 10px 10px 0;margin:10px 0}
+.q{font-weight:700;margin:14px 0 8px}
+
+.live{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.live .chip{display:flex;align-items:center;gap:6px;background:#F7F3EA;border:1px solid #EBE1CB;border-radius:10px;padding:5px 8px;font-size:14px}
+.live .chip .m{font-size:16px}
+.live .chip strong{font-variant-numeric:tabular-nums}
+
+/* Seçenekler */
+.opts{display:grid;gap:8px;border:0;margin:0;padding:0}
+.opts legend{font-weight:700;margin-bottom:8px;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid #E6DCC6;border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff;min-height:48px}
+.opt:hover{border-color:var(--teal-line)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--navy);flex:0 0 auto}
+.opt .ro{font-weight:800;color:var(--gold-dark);min-width:26px}
+.opt:has(input:checked){border-color:var(--navy);background:var(--navy-soft)}
+.opt:has(input:disabled){cursor:default;opacity:.85}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:800;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--navy-2)}
+.btn:disabled{background:#C9CFDB;color:#4F586B;cursor:not-allowed}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.gold:hover{background:#D9A73B}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.actions[hidden]{display:none}
+.note{font-size:13.5px;color:var(--muted)}
+
+.fb{margin-top:12px;border-radius:12px;padding:11px 12px 11px 44px;position:relative;font-size:15px}
+.fb:empty{display:none}
+.fb::before{position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
+.fb.ok{background:var(--ok-soft);border:1.5px solid #9ED6BC}
+.fb.ok::before{content:"✓";background:var(--ok)}
+.fb.bad{background:var(--bad-soft);border:1.5px solid #EAB3AC}
+.fb.bad::before{content:"✗";background:var(--bad)}
+.fb.hint{background:#FFF6DC;border:1.5px solid var(--gold-line)}
+.fb.hint::before{content:"?";background:var(--gold);color:var(--navy)}
+.fb.info{background:var(--navy-soft);border:1.5px solid #C3CCE0}
+.fb.info::before{content:"i";background:var(--navy);font-style:italic;font-family:Georgia,serif}
+.fb strong.tag{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+
+/* Görev 1 deney günlüğü */
+.counter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.pips{display:flex;gap:5px}
+.pips span{width:22px;height:22px;border-radius:7px;border:2px solid var(--teal-line);background:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.pips span.on{background:var(--teal-solid);border-color:var(--teal-solid)}
+.cond{font-size:13.5px;padding:6px 10px;border-radius:10px;display:inline-block;margin-top:4px}
+.cond.yes{background:var(--teal-soft);color:var(--teal-dark)}
+.cond.no{background:#F3EFE6;color:var(--muted)}
+ol.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;max-height:220px;overflow:auto}
+ol.log li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#FAF7F0;border:1px solid #EFE6D4;border-radius:10px;padding:6px 9px;font-size:14.5px}
+ol.log li .k{font-weight:800;color:var(--gold-dark);font-size:12px;min-width:20px}
+ol.log li.empty{color:var(--muted);font-style:italic}
+
+/* Görev 4 sürükle-bırak */
+.rules{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.rule{background:#FAF7F0;border:1px solid #EFE6D4;border-radius:12px;padding:8px 10px}
+.rule .line{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:15.5px}
+.rule .no{font-weight:800;color:var(--gold-dark);font-size:13px;min-width:18px}
+.blank{min-width:96px;min-height:40px;border-radius:10px;border:2px dashed #B9AE96;background:#fff;cursor:pointer;
+  font-weight:800;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--navy)}
+.blank.filled{border-style:solid;border-color:var(--navy);background:var(--navy-soft)}
+.blank.over,.blank.target{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 0 0 3px rgba(30,156,154,.25)}
+.blank.wrong{border:2.5px solid var(--bad);background:var(--bad-soft)}
+.blank.locked{border:2px solid var(--ok);background:var(--ok-soft);color:var(--ok);cursor:default}
+.blank .st{font-size:13px}
+.rule .hintline{font-size:13.5px;color:var(--bad);margin:6px 0 0 26px}
+.rule .hintline:empty{display:none}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border-radius:12px;background:#F4EEE1;border:1.5px dashed #D9CCAF;min-height:60px}
+.pool-lab{width:100%;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.word{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--navy);background:#fff;font-weight:800;cursor:grab;
+  touch-action:none;user-select:none;-webkit-user-select:none;color:var(--navy)}
+.word[aria-pressed="true"]{background:var(--gold);border-color:var(--navy);box-shadow:0 0 0 3px rgba(201,150,43,.35)}
+.word.gone{display:none}
+.drag-ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg);box-shadow:0 10px 24px rgba(27,42,74,.25);background:var(--gold)!important}
+.dragging{opacity:.35}
+
+/* Sonuç */
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:8px 0 12px}
+.ring{width:118px;height:118px;flex:0 0 auto}
+.score .big{font-size:15px;color:var(--muted)}
+.score .big b{display:block;font-size:30px;color:var(--navy);line-height:1.1}
+table.sc{width:100%;border-collapse:collapse;font-size:15px}
+table.sc td,table.sc th{padding:8px 4px;border-top:1px solid #F1EADC;text-align:left}
+table.sc td:last-child,table.sc th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.sc tfoot td{font-weight:800;border-top:2px solid var(--navy)}
+.verdict{font-size:17px;font-weight:700;padding:12px 14px;border-radius:12px;background:#FFF6DC;border-left:5px solid var(--gold);margin:12px 0}
+
+footer{max-width:1180px;margin:0 auto;padding:4px 16px 28px;font-size:12.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>MathOS</b> · <span class="nw">TYT Temel Kavramlar</span> · <span class="nw">Yaprak Test 1</span></div>
+  <h1>İşaret ve Tek-Çift <span>Laboratuvarı</span></h1>
+  <div class="kaz" aria-label="Kazanımlar">
+    <span><b>TYT-M-01.b</b> Tek-çift işlemleri</span>
+    <span><b>TYT-M-01.c</b> İşaret incelemesi</span>
+  </div>
+  <div class="meta">Bağlı sorular: 2, 3 ve 6 · Yaklaşık 8–10 dakika · 4 keşif görevi</div>
+</header>
+
+<main>
+<div class="grid">
+  <!-- LABORATUVAR -->
+  <section class="card lab" aria-labelledby="labh">
+    <h2 id="labh"><span class="dot" aria-hidden="true"></span>Deney masası</h2>
+    <div class="pad" style="padding-top:2px;padding-bottom:4px">
+      <div class="ctrl" id="ctrl-a">
+        <div class="ctrl-top">
+          <label for="num-a"><span class="v">a</span> =
+            <input class="num" id="num-a" type="number" inputmode="numeric" min="-10" max="10" step="1" value="3" aria-describedby="bd-a"></label>
+          <div class="badges" id="bd-a" aria-live="polite"></div>
+        </div>
+        <div class="ctrl-row">
+          <button class="step" type="button" data-t="a" data-d="-1" aria-label="a'yı 1 azalt">−</button>
+          <div class="rangewrap">
+            <input type="range" id="rng-a" min="-10" max="10" step="1" value="3" aria-label="a kaydırıcısı, −10 ile 10 arası">
+            <div class="ticks" aria-hidden="true"><span>−10</span><span>−5</span><span>0</span><span>5</span><span>10</span></div>
+          </div>
+          <button class="step" type="button" data-t="a" data-d="1" aria-label="a'yı 1 artır">+</button>
+        </div>
+      </div>
+      <div class="ctrl" id="ctrl-b">
+        <div class="ctrl-top">
+          <label for="num-b"><span class="v">b</span> =
+            <input class="num" id="num-b" type="number" inputmode="numeric" min="-10" max="10" step="1" value="-4" aria-describedby="bd-b"></label>
+          <div class="badges" id="bd-b" aria-live="polite"></div>
+        </div>
+        <div class="ctrl-row">
+          <button class="step" type="button" data-t="b" data-d="-1" aria-label="b'yi 1 azalt">−</button>
+          <div class="rangewrap">
+            <input type="range" id="rng-b" min="-10" max="10" step="1" value="-4" aria-label="b kaydırıcısı, −10 ile 10 arası">
+            <div class="ticks" aria-hidden="true"><span>−10</span><span>−5</span><span>0</span><span>5</span><span>10</span></div>
+          </div>
+          <button class="step" type="button" data-t="b" data-d="1" aria-label="b'yi 1 artır">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pad" style="padding-top:4px">
+      <table class="ex">
+        <caption>İfadeler anlık hesaplanır</caption>
+        <thead><tr><th scope="col">İfade</th><th scope="col" style="text-align:right;padding-right:10px">Değer</th><th scope="col">Tek/Çift · İşaret</th></tr></thead>
+        <tbody id="exbody"></tbody>
+      </table>
+    </div>
+    <div class="legend" aria-label="Rozet açıklaması">
+      <span><span class="bd cift">ÇİFT</span> <b>2k</b> biçiminde</span>
+      <span><span class="bd tek">TEK</span> <b>2k + 1</b> biçiminde</span>
+      <span><span class="bd sif"><span class="g">0</span>SIFIR</span> ne pozitif ne negatif</span>
+    </div>
+  </section>
+
+  <!-- GÖREVLER -->
+  <section class="card" aria-labelledby="gorh">
+    <h2 id="gorh"><span class="dot" aria-hidden="true"></span>Keşif görevleri</h2>
+    <div class="pad">
+      <div class="prog"><div class="bar" aria-hidden="true"><i id="bar"></i></div><small id="progtxt">0/4 görev</small></div>
+      <nav class="tabs" aria-label="Görevler" id="tabs"></nav>
+
+      <!-- GÖREV 1 -->
+      <div class="task" id="task-1" role="region" aria-labelledby="t1h">
+        <div class="kicker">Görev 1</div>
+        <h3 id="t1h">Tek · çift</h3>
+        <p class="yon" data-m="$a$'yı tek, $b$'yi çift yap. $a \cdot b$ her zaman çift mi? En az 4 farklı ($a$, $b$) çifti dene, sonra cevabını seç."></p>
+        <div class="live" data-live="a,b,prod"></div>
+        <div id="t1cond" class="cond no"></div>
+        <div class="counter">
+          <strong>Deney günlüğü</strong>
+          <div class="pips" id="t1pips" aria-hidden="true"></div>
+          <span class="note" id="t1count"></span>
+        </div>
+        <ol class="log" id="t1log" aria-label="Deney günlüğü"></ol>
+        <div class="fb hint" id="t1hint" aria-live="polite"></div>
+        <fieldset class="opts" id="t1opts">
+          <legend data-m="$a$ tek, $b$ çift iken $a \cdot b$ …"></legend>
+        </fieldset>
+        <div class="actions">
+          <button class="btn" type="button" id="t1check">Cevabı kontrol et</button>
+          <span class="note" id="t1lock"></span>
+        </div>
+        <div class="fb" id="t1fb" aria-live="polite"></div>
+        <div class="actions" id="t1next" hidden><button class="btn gold" type="button" data-go="2">Görev 2'ye geç →</button></div>
+      </div>
+
+      <!-- GÖREV 2 -->
+      <div class="task" id="task-2" role="region" aria-labelledby="t2h" hidden>
+        <div class="kicker">Görev 2</div>
+        <h3 id="t2h" data-m="$a \cdot b^2$'nin işareti"></h3>
+        <p class="yon" data-m="$a \cdot b^2$ ifadesinin işaretini hangi sayı belirliyor? $a$'yı sabit tutup $b$'yi değiştir; sonra $b$'yi sabit tutup $a$'yı değiştir."></p>
+        <div class="live" data-live="a,b,bsq,abb"></div>
+        <fieldset class="opts" id="t2opts">
+          <legend data-m="$b \neq 0$ iken $a \cdot b^2$'nin işareti …"></legend>
+        </fieldset>
+        <div class="actions"><button class="btn" type="button" id="t2check">Cevabı kontrol et</button></div>
+        <div class="fb" id="t2fb" aria-live="polite"></div>
+
+        <fieldset class="opts" id="t2xopts" style="margin-top:18px">
+          <legend><span class="kicker" style="display:block">Ek kontrol sorusu · Doğru mu, yanlış mı?</span><span data-m="&quot;$a \cdot b^2$ her zaman $a$ ile aynı işaretlidir.&quot;"></span></legend>
+        </fieldset>
+        <div class="actions"><button class="btn" type="button" id="t2xcheck">Cevabı kontrol et</button></div>
+        <div class="fb" id="t2xfb" aria-live="polite"></div>
+        <div class="actions" id="t2next" hidden><button class="btn gold" type="button" data-go="3">Görev 3'e geç →</button></div>
+      </div>
+
+      <!-- GÖREV 3 -->
+      <div class="task" id="task-3" role="region" aria-labelledby="t3h" hidden>
+        <div class="kicker">Görev 3</div>
+        <h3 id="t3h" data-m="$a + b$ ile $a - b$"></h3>
+        <p class="yon" data-m="$a + b$ ile $a - b$ satırlarındaki tek/çift rozetlerini izle. Kaydırıcıları istediğin gibi değiştir. Bu iki rozet hiç farklı oluyor mu?"></p>
+        <div class="live" data-live="a,b,sum,diff"></div>
+        <fieldset class="opts" id="t3opts">
+          <legend data-m="$a + b$ ile $a - b$'nin tek/çift durumu hep aynıdır, çünkü …"></legend>
+        </fieldset>
+        <div class="actions"><button class="btn" type="button" id="t3check">Cevabı kontrol et</button></div>
+        <div class="fb" id="t3fb" aria-live="polite"></div>
+        <div class="actions" id="t3next" hidden><button class="btn gold" type="button" data-go="4">Görev 4'e geç →</button></div>
+      </div>
+
+      <!-- GÖREV 4 -->
+      <div class="task" id="task-4" role="region" aria-labelledby="t4h" hidden>
+        <div class="kicker">Görev 4</div>
+        <h3 id="t4h">Kural özeti</h3>
+        <p class="yon">Kelimeleri boşluklara sürükle. İstersen önce kelimeye, sonra boşluğa dokun (klavyede: kelimede Enter, sonra boşlukta Enter). Dolu bir boşluğa dokunursan kelime havuza döner.</p>
+        <ol class="rules" id="rules"></ol>
+        <div class="pool" id="pool" aria-label="Kelime havuzu"><span class="pool-lab">Kelime havuzu</span></div>
+        <div class="actions">
+          <button class="btn" type="button" id="t4check" disabled>Kontrol et</button>
+          <span class="note" id="t4note"></span>
+        </div>
+        <div class="fb" id="t4fb" aria-live="polite"></div>
+        <div class="actions" id="t4next" hidden><button class="btn gold" type="button" data-go="5">Sonucumu gör →</button></div>
+      </div>
+
+      <!-- SONUÇ -->
+      <div class="task" id="task-5" role="region" aria-labelledby="t5h" hidden>
+        <div class="kicker">Sonuç</div>
+        <h3 id="t5h">Laboratuvar raporun</h3>
+        <div class="score">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#EFE6D4" stroke-width="12"/>
+            <circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+            <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#1E9C9A"/><stop offset="1" stop-color="#C9962B"/></linearGradient></defs>
+            <text id="ringTxt" x="60" y="68" text-anchor="middle" font-size="26" font-weight="800" fill="#1B2A4A">0</text>
+          </svg>
+          <div class="big">Toplam puan<b id="totalTxt">0 / 100</b></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <table class="sc">
+          <thead><tr><th>Görev</th><th>Puan</th></tr></thead>
+          <tbody id="scbody"></tbody>
+          <tfoot><tr><td>Toplam</td><td id="sctotal"></td></tr></tfoot>
+        </table>
+        <div class="actions"><button class="btn ghost" type="button" id="reset">Baştan başla</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer>MathOS Yayınları · Bu etkinlik hiçbir kişisel veri toplamaz ve internet bağlantısı olmadan da çalışır.</footer>
+
+<script>
+(function(){
+'use strict';
+var MIN=-10, MAX=10;
+
+/* ---------- Yardımcılar ---------- */
+function $(id){return document.getElementById(id)}
+function fmt(x){return x<0 ? '−'+Math.abs(x) : String(x)}
+function parity(x){return Math.abs(x)%2===0 ? 'ÇİFT' : 'TEK'}           // mutlak değerle: -3 % 2 === -1 tuzağı yok
+function sign(x){return x>0 ? 'POZİTİF' : (x<0 ? 'NEGATİF' : 'SIFIR')}
+function pBadge(x){var p=parity(x);return '<span class="bd '+(p==='ÇİFT'?'cift':'tek')+'">'+p+'</span>'}
+function sBadge(x){var s=sign(x);
+  if(s==='POZİTİF')return '<span class="bd poz"><span class="g">+</span>POZİTİF</span>';
+  if(s==='NEGATİF')return '<span class="bd neg"><span class="g">−</span>NEGATİF</span>';
+  return '<span class="bd sif"><span class="g">0</span>SIFIR</span>';}
+function score(x){var r=Math.round(x*100)/100;return String(r).replace('.',',')}
+/* $...$ içindeki basit LaTeX'i HTML'e çevirir (tasarım metinleri birebir kullanılabilsin diye) */
+function mathHTML(s){
+  return s.replace(/\\cdot/g,'·').replace(/\\neq/g,'≠')
+    .replace(/[a-zA-Z]/g,'<i>$&</i>')
+    .replace(/\^(\d)/g,'<sup>$1</sup>')
+    .replace(/-/g,'−');
+}
+function m(s){return s.replace(/\$([^$]+)\$/g,function(_,x){return '<span class="m">'+mathHTML(x)+'</span>'})}
+function fill(el,cls,html){el.className='fb'+(cls?' '+cls:'');el.innerHTML=html||''}
+document.querySelectorAll('[data-m]').forEach(function(el){el.innerHTML=m(el.getAttribute('data-m'))});
+
+/* ---------- İfadeler ---------- */
+var EX=[
+  {k:'sum', t:'$a + b$', f:function(a,b){return a+b}},
+  {k:'diff',t:'$a - b$', f:function(a,b){return a-b}},
+  {k:'prod',t:'$a \\cdot b$', f:function(a,b){return a*b}},
+  {k:'sq',  t:'$a^2$', f:function(a,b){return a*a}},
+  {k:'abb', t:'$a \\cdot b^2$', f:function(a,b){return a*b*b}}
+];
+var EXTRA={a:{t:'$a$',f:function(a){return a}}, b:{t:'$b$',f:function(a,b){return b}}, bsq:{t:'$b^2$',f:function(a,b){return b*b}}};
+EX.forEach(function(e){EXTRA[e.k]=e});
+var tb=$('exbody');
+EX.forEach(function(e){
+  var tr=document.createElement('tr');tr.id='row-'+e.k;
+  tr.innerHTML='<td class="e">'+m(e.t)+'</td><td class="val" aria-live="off"></td><td class="b"><div class="badges"></div></td>';
+  tb.appendChild(tr);
+});
+
+/* ---------- Durum ---------- */
+var S;
+function fresh(){
+  return {a:3,b:-4,unlocked:1,current:1,
+    t1:{pairs:[],keys:{},zero:false,att:0,done:false,score:0,choice:null},
+    t2:{att:0,done:false,score:0,xatt:0,xdone:false,xscore:0},
+    t3:{att:0,done:false,score:0},
+    t4:{checks:0,slot:[null,null,null,null,null,null,null,null],lock:[false,false,false,false,false,false,false,false],
+        wrong:[false,false,false,false,false,false,false,false],score:0,done:false,sel:null}
+  };
+}
+
+/* ---------- Kaydırıcılar ---------- */
+var recT=null;
+function clamp(v){v=Math.round(Number(v));if(isNaN(v))return null;return Math.max(MIN,Math.min(MAX,v))}
+function setAB(a,b,user){
+  var changed=(a!==S.a||b!==S.b);
+  if(user&&changed)S.touched=true;
+  S.a=a;S.b=b;render();
+  if(user&&changed){clearTimeout(recT);recT=setTimeout(recordTrial,350)}
+}
+['a','b'].forEach(function(t){
+  var r=$('rng-'+t), n=$('num-'+t);
+  r.addEventListener('input',function(){var v=clamp(r.value);setAB(t==='a'?v:S.a,t==='b'?v:S.b,true)});
+  n.addEventListener('change',function(){var v=clamp(n.value);if(v===null)v=S[t];setAB(t==='a'?v:S.a,t==='b'?v:S.b,true);n.value=S[t]});
+  n.addEventListener('keydown',function(e){if(e.key==='Enter'){n.blur();n.focus()}});
+});
+document.querySelectorAll('.step').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var t=btn.getAttribute('data-t'),d=+btn.getAttribute('data-d');var v=clamp(S[t]+d);
+    setAB(t==='a'?v:S.a,t==='b'?v:S.b,true);
+  });
+});
+
+var prevVals={};
+function render(){
+  var a=S.a,b=S.b;
+  ['a','b'].forEach(function(t){
+    var v=S[t];$('rng-'+t).value=v;if(document.activeElement!==$('num-'+t))$('num-'+t).value=v;
+    $('rng-'+t).setAttribute('aria-valuetext',t+' = '+fmt(v)+', '+parity(v)+', '+sign(v));
+    $('bd-'+t).innerHTML=pBadge(v)+sBadge(v);
+  });
+  EX.forEach(function(e){
+    var x=e.f(a,b), tr=$('row-'+e.k);
+    tr.querySelector('.val').textContent=fmt(x);
+    tr.querySelector('.badges').innerHTML=pBadge(x)+sBadge(x);
+    if(prevVals[e.k]!==undefined&&prevVals[e.k]!==x){tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
+    prevVals[e.k]=x;
+  });
+  document.querySelectorAll('[data-live]').forEach(function(box){
+    box.innerHTML=box.getAttribute('data-live').split(',').map(function(k){
+      var e=EXTRA[k],x=e.f(a,b);
+      return '<span class="chip">'+m(e.t)+' = <strong>'+fmt(x)+'</strong>'+pBadge(x)+(k==='bsq'||k==='sq'?'':sBadge(x))+'</span>';
+    }).join('');
+  });
+  renderT1Cond();
+}
+
+/* ---------- Gezinti ---------- */
+var LOCK='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+var NAMES=['Tek-çift','İşaret','Toplam','Kurallar','Sonuç'];
+function isDone(i){return i===1?S.t1.done:i===2?S.t2.done:i===3?S.t3.done:i===4?S.t4.done:false}
+function renderTabs(){
+  var nav=$('tabs');nav.innerHTML='';
+  for(var i=1;i<=5;i++){
+    var bt=document.createElement('button');bt.type='button';
+    var locked=i>S.unlocked, done=isDone(i);
+    bt.disabled=locked;if(done)bt.classList.add('done');
+    if(i===S.current)bt.setAttribute('aria-current','step');
+    var num=i<5?String(i):'★';
+    bt.innerHTML='<span class="n">'+(locked?LOCK:'')+num+(done?' ✓':'')+'</span><span>'+NAMES[i-1]+'</span>';
+    bt.setAttribute('aria-label',(i<5?'Görev '+i+': ':'')+NAMES[i-1]+(locked?' (kilitli)':done?' (tamamlandı)':''));
+    (function(k){bt.addEventListener('click',function(){go(k)})})(i);
+    nav.appendChild(bt);
+  }
+  var n=[1,2,3,4].filter(isDone).length;
+  $('bar').style.width=(n*25)+'%';$('progtxt').textContent=n+'/4 görev';
+}
+function go(i){
+  if(i>S.unlocked)return;S.current=i;
+  for(var k=1;k<=5;k++)$('task-'+k).hidden=(k!==i);
+  if(i===5)renderResult();
+  renderTabs();
+  var t=$('task-'+i);var h=t.querySelector('h3');
+  if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}
+  var r=$('tabs').getBoundingClientRect();if(r.top<0||r.top>window.innerHeight)$('tabs').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function unlock(i){if(S.unlocked<i)S.unlocked=i;renderTabs()}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(+b.getAttribute('data-go'))})});
+
+/* ---------- Seçenek üretici ---------- */
+function buildOpts(fs,name,list){
+  fs.querySelectorAll('.opt').forEach(function(x){x.remove()});
+  list.forEach(function(o){
+    var lb=document.createElement('label');lb.className='opt';
+    lb.innerHTML='<input type="radio" name="'+name+'" value="'+o[0]+'"><span class="ro">'+o[1]+'</span><span>'+m(o[2])+'</span>';
+    fs.appendChild(lb);
+  });
+}
+function chosen(name){var x=document.querySelector('input[name="'+name+'"]:checked');return x?x.value:null}
+function lockOpts(fs,right){fs.querySelectorAll('input').forEach(function(i){i.disabled=true;if(i.value===right)i.closest('.opt').classList.add('right')})}
+
+/* ---------- GÖREV 1 ---------- */
+buildOpts($('t1opts'),'t1',[['i','(i)','her zaman çifttir.'],['ii','(ii)','her zaman tektir.'],['iii','(iii)','bazen tek bazen çifttir.']]);
+function t1ok(a,b){return Math.abs(a)%2===1&&Math.abs(b)%2===0}
+function recordTrial(){
+  var t=S.t1;if(t.done)return;
+  var a=S.a,b=S.b;if(!t1ok(a,b))return;
+  var key=a+','+b;if(t.keys[key])return;
+  t.keys[key]=true;t.pairs.push([a,b]);if(b===0)t.zero=true;
+  renderT1();
+}
+function renderT1Cond(){
+  var c=$('t1cond');if(!c)return;
+  if(S.t1.done){c.style.display='none';return}
+  c.style.display='';
+  if(t1ok(S.a,S.b)){c.className='cond yes';c.innerHTML='✓ Koşul sağlanıyor: '+m('$a$ tek, $b$ çift.')+(S.t1.keys[S.a+','+S.b]?' Bu çift günlükte var; yeni bir çift dene.':(S.touched?' Bu çift günlüğe ekleniyor…':' Kaydırıcılarla kendi çiftlerini dene; koşula uyan her yeni çift günlüğe yazılır.'))}
+  else{c.className='cond no';c.innerHTML='Şu anki çift koşula uymuyor: '+m('$a$ tek, $b$ çift olmalı.')}
+}
+function renderT1(){
+  var t=S.t1,n=t.pairs.length,shown=Math.min(n,4);
+  var p='';for(var i=0;i<4;i++)p+='<span class="'+(i<shown?'on':'')+'">'+(i<shown?'✓':'')+'</span>';
+  $('t1pips').innerHTML=p;
+  $('t1count').textContent='Koşula uyan farklı deneme: '+n+(n<4?'/4':'');
+  var log=$('t1log');
+  if(!n){log.innerHTML='<li class="empty">Henüz koşula uyan deneme yok.</li>'}
+  else{log.innerHTML=t.pairs.slice().reverse().map(function(pr,idx){
+    var x=pr[0]*pr[1];
+    return '<li><span class="k">'+(n-idx)+'.</span>'+m('$a$')+' = '+fmt(pr[0])+', '+m('$b$')+' = '+fmt(pr[1])+' → '+m('$a \\cdot b$')+' = '+fmt(x)+' '+pBadge(x)+'</li>';
+  }).join('')}
+  var btn=$('t1check');
+  if(!t.done){
+    btn.disabled=n<4;
+    $('t1lock').textContent=n<4?'Henüz yeterince deneme yapmadın: '+n+'/4':'';
+    if(n>=2&&!t.zero)fill($('t1hint'),'hint',m("$b = 0$'ı da denedin mi? $0$ tek mi çift mi?"));
+    else fill($('t1hint'),'','');
+  }
+  renderT1Cond();
+}
+var T1MSG={
+  i:"Harika! Çarpanlardan biri çift olduğunda çarpım 2'ye bölünür; bu yüzden $a \\cdot b$ her zaman çifttir. $b = 0$ denemesini de yaptıysan $0$'ın da çift olduğunu gördün.",
+  ii:"Deney günlüğüne bak: $a \\cdot b$ satırındaki rozetlerin hiçbiri TEK değil. Çift bir sayı $2k$ biçimindedir; $a \\cdot 2k = 2(ak)$ olduğundan sonuç çifttir.",
+  iii:"Tek bir TEK örnek bulabilir misin? Kaydırıcılarla aramayı dene. Bulamayacaksın, çünkü $b = 2k$ ise $a \\cdot b = 2(ak)$."
+};
+$('t1check').addEventListener('click',function(){
+  var t=S.t1;if(t.done||t.pairs.length<4)return;
+  var c=chosen('t1');if(!c){fill($('t1fb'),'info','Önce bir seçenek seç.');return}
+  t.att++;
+  if(c==='i'){
+    t.done=true;t.score=t.att===1?20:(t.att===2?10:0);
+    fill($('t1fb'),'ok',m(T1MSG.i));
+    if(!t.zero)fill($('t1hint'),'hint',m("$b = 0$'ı da denedin mi? $0$ tek mi çift mi?"));else fill($('t1hint'),'','');
+    lockOpts($('t1opts'),'i');$('t1check').disabled=true;$('t1lock').textContent='';$('t1next').hidden=false;
+    renderT1Cond();unlock(2);
+  } else fill($('t1fb'),'bad',m(T1MSG[c]));
+});
+
+/* ---------- GÖREV 2 ---------- */
+buildOpts($('t2opts'),'t2',[['i','(i)','yalnızca $a$\'nın işaretine bağlıdır.'],['ii','(ii)','yalnızca $b$\'nin işaretine bağlıdır.'],['iii','(iii)','ikisinin işaretine de bağlıdır.']]);
+buildOpts($('t2xopts'),'t2x',[['d','','Doğru'],['y','','Yanlış']]);
+$('t2xopts').querySelectorAll('.ro').forEach(function(x){x.remove()});
+var T2MSG={
+  i:"Evet. $b \\neq 0$ iken $b^2$ pozitiftir, bu yüzden işareti $a$ belirler. Çift kuvvet işareti siler.",
+  ii:"$a$'yı sabit tut ve $b$'yi $-6$'dan $6$'ya kaydır: $a \\cdot b^2$'nin işaret rozeti ($b = 0$ dışında) hiç değişmiyor. $b$ karesi alındığı için işaretini kaybeder.",
+  iii:"$b = -3$ ile $b = 3$'ü karşılaştır: $b^2$ ikisinde de $9$. Demek ki $b$'nin işareti sonucu etkilemiyor.",
+  y:"Çok iyi yakaladın! $b = 0$ olursa $a \\cdot b^2 = 0$ olur; $0$ ne pozitif ne negatiftir. Sınavda 'çift kuvvet her zaman pozitiftir' derken $0$'ı unutmamak gerekir.",
+  d:"Kaydırıcılara $a = 5$, $b = 0$ yerleştirdik. $a \\cdot b^2$ kaç oldu? İşaret rozetine bak."
+};
+function t2finish(){
+  var t=S.t2;
+  if(t.done||!(t.mdone&&t.xdone))return;
+  t.done=true;$('t2next').hidden=false;unlock(3);
+}
+$('t2check').addEventListener('click',function(){
+  var t=S.t2;if(t.mdone)return;
+  var c=chosen('t2');if(!c){fill($('t2fb'),'info','Önce bir seçenek seç.');return}
+  t.att++;
+  if(c==='i'){t.mdone=true;t.score=t.att===1?12.5:(t.att===2?6.25:0);fill($('t2fb'),'ok',m(T2MSG.i));lockOpts($('t2opts'),'i');$('t2check').disabled=true;t2finish()}
+  else fill($('t2fb'),'bad',m(T2MSG[c]));
+});
+$('t2xcheck').addEventListener('click',function(){
+  var t=S.t2;if(t.xdone)return;
+  var c=chosen('t2x');if(!c){fill($('t2xfb'),'info','Önce Doğru ya da Yanlış seç.');return}
+  t.xatt++;
+  if(c==='y'){t.xdone=true;t.xscore=t.xatt===1?12.5:0;fill($('t2xfb'),'ok',m(T2MSG.y));lockOpts($('t2xopts'),'y');$('t2xcheck').disabled=true;t2finish()}
+  else{
+    setAB(5,0,false);
+    fill($('t2xfb'),'bad',m(T2MSG.d));
+    var row=$('row-abb');row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');
+  }
+});
+
+/* ---------- GÖREV 3 ---------- */
+buildOpts($('t3opts'),'t3',[
+  ['i','(i)','iki sayının farkı $(a + b) - (a - b) = 2b$ her zaman çifttir; farkı çift olan iki tam sayı ya ikisi de tek ya ikisi de çifttir.'],
+  ['ii','(ii)','toplama ve çıkarma aynı işlemdir.'],
+  ['iii','(iii)','$a$ ile $b$ hep aynı tek/çift durumundadır.'],
+  ['iv','(iv)','yalnızca pozitif sayılarda böyledir.']
+]);
+var T3MSG={
+  i:"Mükemmel gerekçe! $(a + b) - (a - b) = 2b$ çifttir; farkı çift olan iki tam sayının tek/çift durumu aynıdır.",
+  ii:"Toplama ve çıkarma farklı sonuç verir: $a = 3$, $b = 2$ için $5$ ve $1$. Sonuçlar farklı ama ikisi de tek. Neden? İki sonucun farkına bak.",
+  iii:"$a = 3$, $b = 4$ dene: $a$ tek, $b$ çift; yine de $a + b = 7$ ve $a - b = -1$ ikisi de tek. Demek ki sebep bu değil.",
+  iv:"$a = -5$, $b = -2$ dene: $-7$ ve $-3$, ikisi de tek. Negatif sayılarda da geçerli."
+};
+$('t3check').addEventListener('click',function(){
+  var t=S.t3;if(t.done)return;
+  var c=chosen('t3');if(!c){fill($('t3fb'),'info','Önce bir seçenek seç.');return}
+  t.att++;
+  if(c==='i'){t.done=true;t.score=t.att===1?20:(t.att===2?10:0);fill($('t3fb'),'ok',m(T3MSG.i));lockOpts($('t3opts'),'i');$('t3check').disabled=true;$('t3next').hidden=false;unlock(4)}
+  else fill($('t3fb'),'bad',m(T3MSG[c]));
+});
+
+/* ---------- GÖREV 4 ---------- */
+var RULES=[
+  {s:'tek · çift = ___',a:'çift',h:'$3 \\cdot 4$ kaç? Kaydırıcılarla kontrol et.'},
+  {s:'tek · tek = ___',a:'tek',h:'$3 \\cdot 5$ kaç?'},
+  {s:'tek + tek = ___',a:'çift',h:'$3 + 5$ kaç?'},
+  {s:'tek + çift = ___',a:'tek',h:'$3 + 4$ kaç?'},
+  {s:'negatif · negatif = ___',a:'pozitif',h:'$(-2) \\cdot (-3)$ kaç?'},
+  {s:'negatif · pozitif = ___',a:'negatif',h:'$(-2) \\cdot 3$ kaç?'},
+  {s:'$x \\neq 0$ ise $x^2$ her zaman ___',a:'pozitif',h:"$x = -4$ için $x^2$ kaç? Neden '$x \\neq 0$' şartı var?"},
+  {s:"$a + b$ ile $a - b$'nin tek/çift durumu her zaman ___",a:'aynıdır',h:'Görev 3\'ü hatırla: aradaki fark $2b$.'}
+];
+var WORDS=['tek','tek','çift','çift','pozitif','pozitif','negatif','aynıdır','farklıdır','sıfır','belirsiz'];
+var chips=[];
+function buildT4(){
+  var ol=$('rules');ol.innerHTML='';
+  RULES.forEach(function(r,i){
+    var li=document.createElement('li');li.className='rule';
+    var parts=m(r.s).split('___');
+    li.innerHTML='<div class="line"><span class="no">'+(i+1)+'.</span><span>'+parts[0]+'</span><button type="button" class="blank" data-i="'+i+'"></button><span>'+(parts[1]||'')+'</span></div><div class="hintline" id="h4-'+i+'" aria-live="polite"></div>';
+    ol.appendChild(li);
+  });
+  var pool=$('pool');pool.querySelectorAll('.word').forEach(function(w){w.remove()});
+  chips=WORDS.map(function(w,id){
+    var b=document.createElement('button');b.type='button';b.className='word';b.textContent=w;b.dataset.id=id;b.setAttribute('aria-pressed','false');
+    pool.appendChild(b);attachDrag(b);return {w:w,el:b};
+  });
+  document.querySelectorAll('.blank').forEach(function(bl){bl.addEventListener('click',function(){blankClick(+bl.dataset.i)})});
+  renderT4();
+}
+function placedIn(id){return S.t4.slot.indexOf(id)}
+function place(id,i){
+  var t=S.t4;if(t.lock[i]||t.done)return;
+  var old=placedIn(id);if(old>-1)t.slot[old]=null;
+  t.slot[i]=id;t.wrong[i]=false;t.sel=null;renderT4();
+}
+function blankClick(i){
+  var t=S.t4;if(t.lock[i]||t.done)return;
+  if(t.sel!==null){place(t.sel,i);var bl=document.querySelector('.blank[data-i="'+i+'"]');bl&&bl.focus();return}
+  if(t.slot[i]!==null){var id=t.slot[i];t.slot[i]=null;renderT4();chips[id].el.focus()}
+  else{fill($('t4fb'),'info','Önce havuzdan bir kelime seç ya da kelimeyi bu boşluğa sürükle.')}
+}
+function renderT4(){
+  var t=S.t4;
+  document.querySelectorAll('.blank').forEach(function(bl){
+    var i=+bl.dataset.i,id=t.slot[i];
+    bl.className='blank'+(id!==null?' filled':'')+(t.wrong[i]?' wrong':'')+(t.lock[i]?' locked':'')+(t.sel!==null&&!t.lock[i]?' target':'');
+    bl.innerHTML=t.lock[i]?'<span class="st" aria-hidden="true">✓</span>'+chips[id].w:(id!==null?chips[id].w:(t.wrong[i]?'<span class="st" aria-hidden="true">✗</span>&nbsp;':'&nbsp;'));
+    bl.disabled=false;
+    if(t.lock[i])bl.setAttribute('aria-disabled','true');else bl.removeAttribute('aria-disabled');
+    bl.setAttribute('aria-label',(i+1)+'. boşluk: '+(id!==null?chips[id].w:'boş')+(t.lock[i]?' (doğru, kilitli)':t.wrong[i]?' (yanlıştı, yeniden doldur)':''));
+  });
+  chips.forEach(function(c,id){
+    var used=placedIn(id)>-1;c.el.classList.toggle('gone',used);
+    c.el.setAttribute('aria-pressed',t.sel===id?'true':'false');
+  });
+  var empty=0;for(var i=0;i<8;i++)if(!t.lock[i]&&t.slot[i]===null)empty++;
+  $('t4check').disabled=t.done||empty>0;
+  $('t4note').textContent=t.done?'':(empty>0?'Kontrol için '+empty+' boşluk daha doldur.':'Hazırsan kontrol et.');
+}
+function chipClick(id){
+  var t=S.t4;if(t.done)return;
+  t.sel=(t.sel===id)?null:id;renderT4();
+  if(t.sel!==null)fill($('t4fb'),'info','“'+chips[id].w+'” seçildi. Şimdi bir boşluğa dokun.');else fill($('t4fb'),'','');
+}
+function attachDrag(el){
+  var st=null,ghost=null,over=null,suppressUntil=0,last=null,raf=0;
+  function hitTest(){
+    if(!last)return;
+    var t=document.elementFromPoint(last.x,last.y);t=t&&t.closest?t.closest('.blank'):null;
+    if(t!==over){if(over)over.classList.remove('over');over=t;if(over&&!S.t4.lock[+over.dataset.i])over.classList.add('over')}
+  }
+  // Boşluk ekran dışındaysa: parmak/fare üst ya da alt kenara yaklaşınca sayfa kendiliğinden kayar
+  function autoScroll(){
+    if(!ghost||!last){raf=0;return}
+    var edge=70,dy=0;
+    if(last.y<edge)dy=-Math.ceil((edge-last.y)/5);
+    else if(last.y>innerHeight-edge)dy=Math.ceil((last.y-(innerHeight-edge))/5);
+    if(dy){window.scrollBy(0,dy);hitTest()}
+    raf=requestAnimationFrame(autoScroll);
+  }
+  el.addEventListener('pointerdown',function(e){
+    if(e.button>0||S.t4.done)return;
+    st={x:e.clientX,y:e.clientY,id:e.pointerId};
+    try{el.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  el.addEventListener('pointermove',function(e){
+    if(!st)return;
+    if(!ghost){
+      if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<7)return;
+      ghost=el.cloneNode(true);ghost.classList.add('drag-ghost');ghost.removeAttribute('id');document.body.appendChild(ghost);el.classList.add('dragging');
+      if(!raf)raf=requestAnimationFrame(autoScroll);
+    }
+    e.preventDefault();
+    last={x:e.clientX,y:e.clientY};
+    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+    hitTest();
+  });
+  function end(e,cancel){
+    if(!st)return;
+    if(ghost){
+      suppressUntil=Date.now()+400;ghost.remove();ghost=null;el.classList.remove('dragging');
+      if(raf){cancelAnimationFrame(raf);raf=0}
+      if(!cancel){last={x:e.clientX,y:e.clientY};hitTest()}
+      if(over)over.classList.remove('over');
+      if(!cancel&&over)place(+el.dataset.id,+over.dataset.i);
+      over=null;
+    }
+    st=null;last=null;
+  }
+  el.addEventListener('pointerup',function(e){end(e,false)});
+  el.addEventListener('pointercancel',function(e){end(e,true)});
+  el.addEventListener('click',function(){if(Date.now()<suppressUntil)return;chipClick(+el.dataset.id)});
+}
+$('t4check').addEventListener('click',function(){
+  var t=S.t4;if(t.done)return;
+  t.checks++;
+  var right=0,wrongN=0;
+  for(var i=0;i<8;i++){
+    if(t.lock[i]){right++;$('h4-'+i).innerHTML='';continue}
+    var id=t.slot[i];
+    if(id!==null&&chips[id].w===RULES[i].a){
+      t.lock[i]=true;t.wrong[i]=false;right++;t.score+=(t.checks===1?4.375:2);$('h4-'+i).innerHTML='';
+    } else {
+      t.wrong[i]=true;t.slot[i]=null;wrongN++;
+      $('h4-'+i).innerHTML='İpucu: '+m(RULES[i].h);
+    }
+  }
+  t.sel=null;
+  if(wrongN===0){
+    t.done=true;
+    fill($('t4fb'),'ok',m("Tüm kurallar yerinde! Şimdi yaprak testteki 2. ve 6. soruya dönüp bu kuralları kullanabilirsin."));
+    $('t4next').hidden=false;unlock(5);
+  } else {
+    fill($('t4fb'),'bad','8 boşluktan '+right+' tanesi doğru. Kırmızı çerçeveli boşluklardaki kelimeler havuza döndü; altlarındaki ipuçlarına bakıp yeniden yerleştir.');
+  }
+  renderT4();renderTabs();
+});
+
+/* ---------- Sonuç ---------- */
+function total(){return S.t1.score+(S.t2.score+S.t2.xscore)+S.t3.score+S.t4.score}
+function renderResult(){
+  var T=total(),r=Math.round(T*100)/100;
+  $('scbody').innerHTML=[
+    ['Görev 1 · Tek · çift',S.t1.score,20],
+    ['Görev 2 · İşaret (iki parça)',S.t2.score+S.t2.xscore,25],
+    ['Görev 3 · Toplam ile fark',S.t3.score,20],
+    ['Görev 4 · Kural özeti',S.t4.score,35]
+  ].map(function(x){return '<tr><td>'+x[0]+'</td><td>'+score(x[1])+' / '+x[2]+'</td></tr>'}).join('');
+  $('sctotal').textContent=score(T)+' / 100';
+  $('totalTxt').textContent=score(T)+' / 100';
+  $('ringTxt').textContent=score(T);
+  $('ringTxt').setAttribute('font-size',score(T).length>3?'21':'26');
+  $('ringArc').setAttribute('stroke-dashoffset',String(314.16*(1-Math.min(T,100)/100)));
+  var v;
+  if(r>=85)v='Tek-çift ve işaret kurallarına hâkimsin.';
+  else if(r>=60)v=m('Kuralları biliyorsun; $0$ ve çift kuvvet gibi özel durumlara dikkat.');
+  else v="Görev 2 ve 4'ü yeniden dene; ardından yaprak testteki 2. ve 6. soruya dön.";
+  $('verdict').innerHTML=v;
+}
+$('reset').addEventListener('click',function(){init();go(1)});
+
+/* ---------- Başlat ---------- */
+function init(){
+  clearTimeout(recT);S=fresh();S.t2.mdone=false;
+  ['t1','t2','t2x','t3'].forEach(function(n){document.querySelectorAll('input[name="'+n+'"]').forEach(function(i){i.checked=false;i.disabled=false;i.closest('.opt').classList.remove('right')})});
+  ['t1fb','t1hint','t2fb','t2xfb','t3fb','t4fb'].forEach(function(id){fill($(id),'','')});
+  ['t1check','t2check','t2xcheck','t3check'].forEach(function(id){$(id).disabled=false});
+  ['t1next','t2next','t3next','t4next'].forEach(function(id){$(id).hidden=true});
+  prevVals={};
+  render();buildT4();
+  renderT1();renderTabs();
+  for(var k=1;k<=5;k++)$('task-'+k).hidden=(k!==1);
+}
+init();
+})();
+</script>
+</body>
+</html>
